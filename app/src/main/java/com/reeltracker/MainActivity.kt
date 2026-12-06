@@ -173,6 +173,23 @@ private fun ReelTrackerApp(
                             }
                         }
                     }
+                    item {
+                        Text("Paylaşılan bağlantılar", style = MaterialTheme.typography.titleLarge)
+                        val shared = context.getSharedPreferences("shared_reels", Context.MODE_PRIVATE)
+                            .getStringSet("links", emptySet()).orEmpty().toList().sorted()
+                        if (shared.isEmpty()) {
+                            Text("Instagram'da bir Reels için Paylaş > ReelTracker seç.")
+                        } else {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                shared.forEach { link ->
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(link, modifier = Modifier.weight(1f), maxLines = 2)
+                                        TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) }) { Text("Aç") }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     item { Text("Bulunan Reels", style = MaterialTheme.typography.titleLarge) }
                     if (reels.isEmpty()) {
                         item { Text("Yeni bulunan Reels burada görünecek.") }
