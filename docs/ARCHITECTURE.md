@@ -16,6 +16,13 @@
 - Exposes a narrow client API and health endpoint.
 - Does not scrape arbitrary Instagram pages or automate Instagram login.
 
+## Local account and Reel model
+
+- The Android client accepts up to 10 usernames and persists them locally in Room.
+- Reel records retain the source account, stable media ID, caption, permalink, publication/discovery timestamps, optional authorized media URL, and download state.
+- New media IDs are deduplicated by a unique database index. The ingestion helper sends one notification for a newly inserted Reel and includes its caption.
+- The download helper accepts only an HTTPS media URL supplied by the authorized integration; it does not scrape or extract Instagram page media.
+
 ## Data flow
 
 1. User adds an account identifier to the Android client.
