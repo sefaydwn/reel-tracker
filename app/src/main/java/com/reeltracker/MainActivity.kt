@@ -199,17 +199,18 @@ private fun ReelTrackerApp(
                 }
             }
 
-            if (selectedReel != null) {
+            val reelToShow = selectedReel
+            if (reelToShow != null) {
                 ReelDetailsDialog(
-                    reel = selectedReel,
+                    reel = reelToShow,
                     onDismiss = onDismissReel,
-                    onSaveToGallery = { onSaveToGallery(selectedReel) },
+                    onSaveToGallery = { onSaveToGallery(reelToShow) },
                     onCopyCaption = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                        clipboard.setPrimaryClip(ClipData.newPlainText("Reels açıklaması", selectedReel.caption))
+                        clipboard.setPrimaryClip(ClipData.newPlainText("Reels açıklaması", reelToShow.caption))
                     },
                     onOpenInstagram = {
-                        val link = selectedReel.permalink ?: "https://www.instagram.com/"
+                        val link = reelToShow.permalink ?: "https://www.instagram.com/"
                         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)))
                     }
                 )
