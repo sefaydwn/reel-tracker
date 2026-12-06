@@ -9,7 +9,7 @@ class ShareReceiverActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val raw = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
-        val match = Regex("https?://(?:www\\\\.)?instagram\\\\.com/(?:reel|reels|p)/[A-Za-z0-9_-]+/?")
+        val match = Regex("https?://(?:www\\.)?instagram\\.com/(?:reel|reels|p)/[A-Za-z0-9_-]+/?")
             .find(raw)
         if (intent.action == Intent.ACTION_SEND && match != null) {
             val prefs = getSharedPreferences("shared_reels", MODE_PRIVATE)
