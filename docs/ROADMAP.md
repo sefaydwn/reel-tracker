@@ -49,6 +49,8 @@
 - [ ] Provide a clear manual "Save to gallery" path only when Instagram exposes a permitted download or the user supplies a media file they are entitled to save.
 - [x] Preserve caption copy for API-backed archive items and source-link actions for shared links.
 - [x] Add Android 13+ notification permission request. User-configurable reminders remain pending.
+- [x] Refresh the shared-link inbox when returning to the app.
+- [x] Add copy and delete actions for saved shared links.
 - [ ] Explain in-app that share-to-archive saves the reference/link; it does not bypass Instagram download restrictions.
 
 ## Product decision
@@ -62,5 +64,6 @@ The app will not store Instagram passwords, automate private web sessions, scrap
 - Notification permission is requested on Android 13+.
 - Notification body no longer contains the Reel caption.
 - Room exposes the download queue/archive Flow consumed by the UI.
-- Build validation is still pending: recent source commits have not produced a new Actions run in the connected GitHub status response. Do not distribute an APK until CI succeeds.
+- GitHub Actions build #20 succeeded for commit `f822044`; debug APK artifact `reeltracker-debug-apk-20` was uploaded (10,725,041 bytes, expires 2026-12-20).
+- Subsequent inbox copy/delete UI change is committed as `5ec66e3` and requires its own build validation before it is included in a distributable APK.
 - The app is not yet a complete automatic account monitor. A permitted, supported data provider is still required for automatic discovery; shared URLs are the currently implemented intake path.
