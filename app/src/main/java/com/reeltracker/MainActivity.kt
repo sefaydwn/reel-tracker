@@ -214,7 +214,15 @@ private fun ReelTrackerApp(
                                 sharedLinks.forEach { link ->
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(link, modifier = Modifier.weight(1f), maxLines = 2)
+                                        TextButton(onClick = {
+                                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                            clipboard.setPrimaryClip(ClipData.newPlainText("Instagram Reels bağlantısı", link))
+                                        }) { Text("Kopyala") }
                                         TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) }) { Text("Aç") }
+                                        TextButton(onClick = {
+                                            removeSharedReelLink(context, link)
+                                            sharedLinks = readSharedReelLinks(context)
+                                        }) { Text("Sil") }
                                     }
                                 }
                             }
@@ -342,3 +350,10 @@ private fun readSharedReelLinks(context: Context): List<String> =
         .orEmpty()
         .toList()
         .sortedDescending()
+
+private fun removeSharedReelLink(context: Context, link: String) {
+    val prefs = context.getSharedPreferences("shared_reels", Context.MODE_PRIVATE)
+    val links = prefs.getStringSet("links", emptySet()).orEmpty().toMutableSet()
+    links.remove(link)
+    prefs.edit().putStringSet("links", links).apply()
+}
