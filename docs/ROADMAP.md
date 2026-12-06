@@ -37,5 +37,5 @@ The app is a local Reel-link organizer plus a client foundation for permitted pr
 
 - GitHub Actions workflow: `.github/workflows/manual-android-apk.yml`.
 - CI executes `gradle --no-daemon testDebugUnitTest assembleDebug`.
-- Latest verified release at the time of this update: build #27, version 0.2.2, artifact `reeltracker-debug-apk-27`.
+- Latest verified app-source build: build #31 for commit `8c8536c`, artifact `reeltracker-debug-apk-31` (10,735,184 bytes; expires 2026-12-20). This build includes the manual link-entry UI and the caption-free download-notification cleanup.
 - A successful CI build does not replace installation and runtime testing on a physical Android device.
