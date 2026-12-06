@@ -207,6 +207,7 @@ private fun ReelTrackerApp(
                     }
                     item {
                         Text("Paylaşılan bağlantılar", style = MaterialTheme.typography.titleLarge)
+                        Text("Bu bölüm yalnızca Reels bağlantısını saklar; video dosyasını indirmez. Video kaydı için izinli bir medya bağlantısı gerekir.", style = MaterialTheme.typography.bodySmall)
                         if (sharedLinks.isEmpty()) {
                             Text("Instagram'da bir Reels için Paylaş > ReelTracker seç.")
                         } else {
