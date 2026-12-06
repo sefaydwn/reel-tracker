@@ -14,6 +14,9 @@ interface ReelTrackerDao {
     @Query("SELECT COUNT(*) FROM followed_accounts")
     suspend fun accountCount(): Int
 
+    @Query("SELECT * FROM followed_accounts WHERE enabled = 1 ORDER BY addedAtEpochMs DESC")
+    suspend fun observeAccountsOnce(): List<FollowedAccount>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertAccount(account: FollowedAccount): Long
 
