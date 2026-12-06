@@ -12,22 +12,24 @@ ReelTracker is an Android app for keeping a local, organized collection of Insta
 - Queue an authorized HTTPS MP4 media URL through Android DownloadManager into `Movies/ReelTracker`.
 - Track queued, completed, and failed downloads.
 - Show caption-free new-Reel notifications when a trusted ingestion provider supplies a new Reel and the Android notification permission is granted.
+- Schedule background account checks approximately every six hours through WorkManager once a Meta-enabled HTTPS backend is configured.
+- Configure the backend URL and a dedicated sync API key in the app; Meta access tokens remain on the backend.
 - Run parser unit tests and build a debug APK through GitHub Actions.
 
 ## Important Instagram integration limitation
 
-The current release does **not** automatically monitor Instagram accounts. Adding a username only saves it in the app; it does not subscribe to or scrape that account. Instagram/Meta API access is permission- and account-type-dependent and does not provide unrestricted access to every arbitrary public profile. An approved Meta app, granted permissions, and any required app review/business setup must be supplied before automatic discovery can be enabled.
+The app now includes a scheduled WorkManager client and a FastAPI Meta Business Discovery adapter. Automatic checks become operational only after the backend is deployed and configured with an authorized Meta access token, caller Instagram professional-account ID, and a sync API key. Business Discovery can return eligible public Business/Creator accounts only; it does not support personal or private accounts and is not unrestricted feed access. Meta app permissions and any required review/advanced access must be granted first.
 
 The app does not ask for Instagram passwords, automate a logged-in browser session, bypass private-account restrictions, evade bot detection, or extract video streams from Instagram webpages. A Reel permalink is a bookmark, not a downloadable video file. The Gallery download action is enabled only for an authorized direct HTTPS media URL supplied by a permitted integration.
 
 ## Build
 
-Open the repository in Android Studio or run the GitHub Actions workflow **Android APK**. Latest verified build #31 uploaded `reeltracker-debug-apk-31` (10,735,184 bytes; expires 2026-12-20). Successful future runs upload an artifact named `reeltracker-debug-apk-<run number>`. The workflow runs Android unit tests before assembling the debug APK. It can also be started manually with `workflow_dispatch`.
+Open the repository in Android Studio or run the GitHub Actions workflow **Android APK**. Build #31 was the last verified artifact before scheduled-sync implementation. The 0.3.0 workflow run validates the new client and uploads a fresh APK. Successful future runs upload an artifact named `reeltracker-debug-apk-<run number>`. The workflow runs Android unit tests before assembling the debug APK. It can also be started manually with `workflow_dispatch`.
 
 ## Project layout
 
 - `app/`: Kotlin, Jetpack Compose, Room, Android share receiver and DownloadManager.
-- `backend/`: FastAPI health-check foundation; it is not currently connected to a Meta API provider.
+- `backend/`: FastAPI Meta Business Discovery adapter; see `backend/README.md` for required server secrets and deployment steps.
 - `docs/ARCHITECTURE.md`: component boundaries.
 - `docs/ROADMAP.md`: implementation status and external prerequisites.
 
