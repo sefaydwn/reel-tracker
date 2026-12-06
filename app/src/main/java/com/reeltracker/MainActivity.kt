@@ -35,6 +35,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,9 @@ import androidx.compose.ui.text.input.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.reeltracker.data.FollowedAccount
 import com.reeltracker.data.ReelItem
@@ -143,6 +147,19 @@ private fun ReelTrackerApp(
     onSaveToGallery: (ReelItem) -> Unit
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var sharedLinks by remember { mutableStateOf(readSharedReelLinks(context)) }
+
+    DisposableEffect(lifecycleOwner, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                sharedLinks = readSharedReelLinks(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
     MaterialTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Scaffold(topBar = { CenterAlignedTopAppBar(title = { Text("ReelTracker") }) }) { padding ->
@@ -188,13 +205,11 @@ private fun ReelTrackerApp(
                     }
                     item {
                         Text("Paylaşılan bağlantılar", style = MaterialTheme.typography.titleLarge)
-                        val shared = context.getSharedPreferences("shared_reels", Context.MODE_PRIVATE)
-                            .getStringSet("links", emptySet()).orEmpty().toList().sorted()
-                        if (shared.isEmpty()) {
+                        if (sharedLinks.isEmpty()) {
                             Text("Instagram'da bir Reels için Paylaş > ReelTracker seç.")
                         } else {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                shared.forEach { link ->
+                                sharedLinks.forEach { link ->
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(link, modifier = Modifier.weight(1f), maxLines = 2)
                                         TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) }) { Text("Aç") }
@@ -317,3 +332,11 @@ private fun ReelDetailsDialog(
         }
     )
 }
+
+
+private fun readSharedReelLinks(context: Context): List<String> =
+    context.getSharedPreferences("shared_reels", Context.MODE_PRIVATE)
+        .getStringSet("links", emptySet())
+        .orEmpty()
+        .toList()
+        .sortedDescending()
