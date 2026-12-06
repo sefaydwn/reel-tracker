@@ -26,6 +26,9 @@ interface ReelTrackerDao {
     @Query("SELECT * FROM reels ORDER BY discoveredAtEpochMs DESC")
     fun observeReels(): Flow<List<ReelItem>>
 
+    @Query("SELECT * FROM reels WHERE downloadState IN ('queued', 'downloaded', 'failed') ORDER BY discoveredAtEpochMs DESC")
+    fun observeDownloadedReels(): Flow<List<ReelItem>>
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertReel(reel: ReelItem): Long
 
