@@ -20,12 +20,12 @@ object ReelNotifications {
             )
         }
 
-        val body = caption.ifBlank { "Yeni Reels paylaşıldı." }
+        val body = "Yeni Reels paylaşıldı. Açıklamayı uygulamada görüntüleyebilirsin."
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_media_play)
             .setContentTitle("@$username yeni bir Reels paylaştı")
             .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            
             .setAutoCancel(true)
             .build()
 
