@@ -6,13 +6,12 @@ import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.reeltracker.R
 
 object ReelNotifications {
     private const val CHANNEL_ID = "new_reels"
     private const val CHANNEL_NAME = "Yeni Reels bildirimleri"
 
-    fun showNewReel(context: Context, username: String, caption: String, notificationId: Int) {
+    fun showNewReel(context: Context, username: String, notificationId: Int) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             manager.createNotificationChannel(
