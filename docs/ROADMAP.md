@@ -40,3 +40,17 @@
 - Unsupported accounts are reported honestly.
 - Duplicate discoveries do not create duplicate notifications.
 - APK builds run only on explicit/manual request.
+
+## Phase 2B — Instagram share-to-archive workflow (selected fallback)
+- [ ] Accept Instagram Reel URLs through Android Sharesheet (ACTION_SEND / text/plain).
+- [ ] Validate and normalize Instagram Reel/post URLs; reject unrelated hosts and malformed links.
+- [ ] Create an inbox item with the permalink and source account; do not pretend the video file has been downloaded.
+- [ ] Open the Reel in the official Instagram app when available, with browser fallback.
+- [ ] Provide a clear manual "Save to gallery" path only when Instagram exposes a permitted download or the user supplies a media file they are entitled to save.
+- [ ] Preserve caption copy and source-link actions for archived items.
+- [ ] Add Android 13+ notification permission request and user-configurable local reminders.
+- [ ] Explain in-app that share-to-archive saves the reference/link; it does not bypass Instagram download restrictions.
+
+## Product decision
+The app will not store Instagram passwords, automate private web sessions, scrape authenticated feeds, rotate accounts, or attempt bot-detection evasion. A dedicated Instagram account may be used by the user in the official Instagram app to organize follows, but ReelTracker will not automate that account's session. This keeps the app maintainable and avoids risking the user's Instagram account.
+
