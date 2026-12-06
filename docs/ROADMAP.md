@@ -29,7 +29,7 @@
 - [x] Add in-app Reel archive, detail view, caption copy, Instagram open, and save-to-public-Movies action.
 
 ## Phase 4 — Quality
-- [ ] Unit and integration tests.
+- [x] Unit tests for Instagram share-link normalization and validation; broader integration coverage remains pending.
 - [ ] Retry/backoff and API quota handling.
 - [ ] Battery/network constraints and user-configurable check frequency.
 - [ ] Privacy review and release build validation.
@@ -51,7 +51,8 @@
 - [x] Add Android 13+ notification permission request. User-configurable reminders remain pending.
 - [x] Refresh the shared-link inbox when returning to the app.
 - [x] Add copy and delete actions for saved shared links.
-- [ ] Explain in-app that share-to-archive saves the reference/link; it does not bypass Instagram download restrictions.
+- [x] Normalize shared links, strip tracking parameters, tolerate trailing punctuation, and reject unsupported hosts/paths.
+- [x] Explain in-app that share-to-archive saves the reference/link; it does not bypass Instagram download restrictions.
 
 ## Product decision
 The app will not store Instagram passwords, automate private web sessions, scrape authenticated feeds, rotate accounts, or attempt bot-detection evasion. A dedicated Instagram account may be used by the user in the official Instagram app to organize follows, but ReelTracker will not automate that account's session. This keeps the app maintainable and avoids risking the user's Instagram account.
@@ -65,5 +66,6 @@ The app will not store Instagram passwords, automate private web sessions, scrap
 - Notification body no longer contains the Reel caption.
 - Room exposes the download queue/archive Flow consumed by the UI.
 - GitHub Actions build #20 succeeded for commit `f822044`; debug APK artifact `reeltracker-debug-apk-20` was uploaded (10,725,041 bytes, expires 2026-12-20).
-- Subsequent inbox copy/delete UI change is committed as `5ec66e3` and requires its own build validation before it is included in a distributable APK.
+- GitHub Actions build #21 succeeded for commit `5ec66e3`; debug APK artifact `reeltracker-debug-apk-21` was uploaded (10,726,879 bytes, expires 2026-12-20).
+- Shared-link parsing now canonicalizes supported Instagram URLs and has focused unit tests.
 - The app is not yet a complete automatic account monitor. A permitted, supported data provider is still required for automatic discovery; shared URLs are the currently implemented intake path.
