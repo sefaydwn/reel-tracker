@@ -9,12 +9,12 @@ class ShareReceiverActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val raw = intent.getStringExtra(Intent.EXTRA_TEXT).orEmpty()
-        val match = Regex("https?://(?:www\\.)?instagram\\.com/(?:reel|reels|p)/[A-Za-z0-9_-]+/?")
-            .find(raw)
-        if (intent.action == Intent.ACTION_SEND && match != null) {
+        val normalizedLink = InstagramLinkParser.extractFromText(raw)
+
+        if (intent.action == Intent.ACTION_SEND && normalizedLink != null) {
             val prefs = getSharedPreferences("shared_reels", MODE_PRIVATE)
             val links = prefs.getStringSet("links", emptySet()).orEmpty().toMutableSet()
-            links.add(match.value.trimEnd('/'))
+            links.add(normalizedLink)
             prefs.edit().putStringSet("links", links).apply()
             Toast.makeText(this, "Reels bağlantısı arşiv listesine eklendi.", Toast.LENGTH_LONG).show()
         } else {
