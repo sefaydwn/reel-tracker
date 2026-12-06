@@ -16,10 +16,11 @@ Android application for tracking newly available Reels from public Instagram acc
 - Check for newly available Reels within platform/API limits.
 - Notify the user when new eligible content is detected, including the Reel caption.
 - Prevent duplicate archive entries.
+- Browse discovered/download-queued Reels, open the original Instagram Reel, copy its caption, and save an authorized video URL to the public Movies folder.
 - Save only media that the user is authorized to download.
 
 ## Development
 
-The repository is being bootstrapped in small, verifiable steps. APK builds will be manual/on-demand rather than triggered by every file change.
+The repository is being bootstrapped in small, verifiable steps. Debug APK builds run automatically when Android app sources or build configuration change on `main`; manual workflow dispatch remains available. Each successful run uploads an APK artifact.
 
 See [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md).
