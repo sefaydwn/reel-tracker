@@ -12,9 +12,9 @@ Android application for tracking newly available Reels from public Instagram acc
 
 ## Initial capabilities
 
-- Maintain a list of eligible public accounts.
+- Maintain a local list of up to 10 eligible public accounts.
 - Check for newly available Reels within platform/API limits.
-- Notify the user when new eligible content is detected.
+- Notify the user when new eligible content is detected, including the Reel caption.
 - Prevent duplicate archive entries.
 - Save only media that the user is authorized to download.
 
