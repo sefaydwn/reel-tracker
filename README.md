@@ -22,7 +22,7 @@ The app does not ask for Instagram passwords, automate a logged-in browser sessi
 
 ## Build
 
-Open the repository in Android Studio or run the GitHub Actions workflow **Android APK**. Successful runs upload an artifact named `reeltracker-debug-apk-<run number>`. The workflow runs Android unit tests before assembling the debug APK. It can also be started manually with `workflow_dispatch`.
+Open the repository in Android Studio or run the GitHub Actions workflow **Android APK**. Latest verified build #31 uploaded `reeltracker-debug-apk-31` (10,735,184 bytes; expires 2026-12-20). Successful future runs upload an artifact named `reeltracker-debug-apk-<run number>`. The workflow runs Android unit tests before assembling the debug APK. It can also be started manually with `workflow_dispatch`.
 
 ## Project layout
 
