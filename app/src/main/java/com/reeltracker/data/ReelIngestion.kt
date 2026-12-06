@@ -8,8 +8,8 @@ class ReelIngestion(
     private val dao: ReelTrackerDao
 ) {
     /**
-     * Persists a discovered Reel and emits one notification only when its media ID is new.
-     * The caption is retained in Room and included in the notification body.
+     * Persists a discovered Reel and emits one caption-free notification only when its media ID is new.
+     * The caption is retained in Room for the in-app detail screen.
      */
     suspend fun accept(reel: ReelItem): Boolean {
         val insertedId = dao.insertReel(reel)
