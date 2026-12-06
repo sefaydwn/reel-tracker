@@ -6,7 +6,7 @@
 - [x] Add backend health-check skeleton and test.
 - [ ] Add Android Gradle project and Compose shell.
 - [ ] Add CI checks for backend tests and Android compilation.
-- [ ] Keep APK packaging manual/on-demand.
+- [x] Enable automatic debug APK builds on relevant pushes to main, while retaining manual workflow dispatch.
 
 ## Phase 1 — Android foundation
 - [x] Compose account list screen with add/remove controls.
@@ -23,10 +23,10 @@
 - [ ] Show explicit unsupported/inaccessible account states.
 
 ## Phase 3 — Permitted media archive
-- [ ] Implement save flow only for media with a supported, permitted download mechanism.
-- [ ] Use Android MediaStore and handle scoped storage.
+- [x] Implement save flow only for media with a supported, permitted HTTPS download URL.
+- [x] Save through Android DownloadManager into the public Movies/ReelTracker folder (Gallery visibility depends on Android media indexing).
 - [ ] Track archive state and failures.
-- [ ] Add archive browsing and deletion.
+- [x] Add in-app Reel archive, detail view, caption copy, Instagram open, and save-to-public-Movies action.
 
 ## Phase 4 — Quality
 - [ ] Unit and integration tests.
