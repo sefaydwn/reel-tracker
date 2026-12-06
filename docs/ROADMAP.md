@@ -1,71 +1,41 @@
-# Roadmap
+# Implementation status
 
-## Phase 0 — Repository foundation
-- [x] Confirm GitHub repository and write access.
-- [x] Add project overview, architecture, and roadmap.
-- [x] Add backend health-check skeleton and test.
-- [ ] Add Android Gradle project and Compose shell.
-- [ ] Add CI checks for backend tests and Android compilation.
-- [x] Enable automatic debug APK builds on relevant pushes to main, while retaining manual workflow dispatch.
+## Delivered in Android MVP
 
-## Phase 1 — Android foundation
-- [x] Compose account list screen with add/remove controls.
-- [x] Room entities/DAO for followed accounts and discovered Reels, including caption and media metadata.
-- [x] Add/remove accounts; enforce a maximum of 10 accounts.
-- [ ] WorkManager scheduling and last-check status (requires an authorized data provider).
-- [x] Notification channel/helper and deduplicated new-Reel notification ingestion (runtime permission prompt still pending).
+- [x] Kotlin Android app with Jetpack Compose UI.
+- [x] Room database for account list and provider-ingested Reel metadata.
+- [x] Local list limited to 10 Instagram usernames.
+- [x] Instagram Sharesheet receiver for shared Reel/post permalinks.
+- [x] Manual permalink entry inside the app.
+- [x] URL validation and canonicalization for `/reel/`, `/reels/`, and `/p/`.
+- [x] Remove tracking query parameters and tolerate trailing punctuation.
+- [x] Local link inbox with copy, open, and delete actions.
+- [x] Reel detail screen for provider-ingested items: caption, date, preview when a media URL exists, copy caption, and open original permalink.
+- [x] DownloadManager integration for an authorized direct HTTPS media URL.
+- [x] Download completion receiver and queued/downloaded/failed states.
+- [x] Caption-free notification content.
+- [x] Android 13+ runtime notification permission request.
+- [x] Unit tests for URL parsing and validation.
+- [x] GitHub Actions runs unit tests before building the debug APK.
+- [x] README and in-app wording distinguish a local username list from actual Instagram account monitoring.
 
-## Phase 2 — Authorized data integration
-- [ ] Confirm the exact Meta API product, supported account types, permissions, and app-review requirements.
-- [ ] Implement backend configuration using environment secrets.
-- [ ] Implement authorized account/media lookup only.
-- [ ] Normalize results and deduplicate by stable media identifier.
-- [ ] Show explicit unsupported/inaccessible account states.
+## External prerequisites — not implementable from repository code alone
 
-## Phase 3 — Permitted media archive
-- [x] Implement save flow only for media with a supported, permitted HTTPS download URL.
-- [x] Save through Android DownloadManager into the public Movies/ReelTracker folder (Gallery visibility depends on Android media indexing).
-- [ ] Track archive state and failures.
-- [x] Add in-app Reel archive, detail view, caption copy, Instagram open, and save-to-public-Movies action.
+- [ ] Create/configure a Meta developer app and determine the API product, supported account types, permissions, and app-review requirements.
+- [ ] Obtain the required authorized access tokens and business/account permissions from the app owner.
+- [ ] Implement the provider-specific API adapter and scheduled account checks once the approved API capabilities are known.
+- [ ] Verify which returned media URLs are downloadable under Meta's terms and the rights holder's permissions.
+- [ ] Configure a production backend host and secret storage if server-side token mediation is required.
 
-## Phase 4 — Quality
-- [x] Unit tests for Instagram share-link normalization and validation; broader integration coverage remains pending.
-- [ ] Retry/backoff and API quota handling.
-- [ ] Battery/network constraints and user-configurable check frequency.
-- [ ] Privacy review and release build validation.
+Instagram's official APIs do not grant unrestricted access to arbitrary public account feeds. Without the approved Meta app, permissions, and tokens, an automatic monitor cannot be honestly claimed as operational. The app intentionally does not scrape logged-in web sessions, collect passwords, bypass private-account controls, or evade bot detection.
 
-## Acceptance criteria
-- No Instagram password is requested or stored.
-- No private-account or API restriction bypass exists.
-- Unsupported accounts are reported honestly.
-- Duplicate discoveries do not create duplicate notifications.
-- APK build workflow supports push-triggered builds for app/build changes and manual dispatch.
+## Current release behavior
 
-## Phase 2B — Instagram share-to-archive workflow (selected fallback)
-- [x] Accept Instagram Reel URLs through Android Sharesheet (ACTION_SEND / text/plain).
-- [x] Validate Instagram Reel/post URLs; reject unrelated hosts and malformed links.
-- [x] Persist shared Reel permalinks locally and display them in the app inbox; do not pretend the video file has been downloaded.
-- [x] Open the Reel permalink through Android ACTION_VIEW (Instagram app if installed, browser fallback).
-- [ ] Provide a clear manual "Save to gallery" path only when Instagram exposes a permitted download or the user supplies a media file they are entitled to save.
-- [x] Preserve caption copy for API-backed archive items and source-link actions for shared links.
-- [x] Add Android 13+ notification permission request. User-configurable reminders remain pending.
-- [x] Refresh the shared-link inbox when returning to the app.
-- [x] Add copy and delete actions for saved shared links.
-- [x] Normalize shared links, strip tracking parameters, tolerate trailing punctuation, and reject unsupported hosts/paths.
-- [x] Explain in-app that share-to-archive saves the reference/link; it does not bypass Instagram download restrictions.
+The app is a local Reel-link organizer plus a client foundation for permitted provider-fed metadata and direct media downloads. Sharing or pasting a Reel link saves the permalink only; it does not download the video. Adding a username saves it locally only; it does not start background monitoring. Provider-ingested records and new-Reel notifications become active only after a permitted provider is connected.
 
-## Product decision
-The app will not store Instagram passwords, automate private web sessions, scrape authenticated feeds, rotate accounts, or attempt bot-detection evasion. A dedicated Instagram account may be used by the user in the official Instagram app to organize follows, but ReelTracker will not automate that account's session. This keeps the app maintainable and avoids risking the user's Instagram account.
+## Build and validation
 
-
-
-## Latest implementation status
-- Instagram share receiver is registered in the Android manifest.
-- Shared Reel URLs are validated, deduplicated in local preferences, and shown in the app.
-- Notification permission is requested on Android 13+.
-- Notification body no longer contains the Reel caption.
-- Room exposes the download queue/archive Flow consumed by the UI.
-- GitHub Actions build #20 succeeded for commit `f822044`; debug APK artifact `reeltracker-debug-apk-20` was uploaded (10,725,041 bytes, expires 2026-12-20).
-- GitHub Actions build #21 succeeded for commit `5ec66e3`; debug APK artifact `reeltracker-debug-apk-21` was uploaded (10,726,879 bytes, expires 2026-12-20).
-- Shared-link parsing now canonicalizes supported Instagram URLs and has focused unit tests.
-- The app is not yet a complete automatic account monitor. A permitted, supported data provider is still required for automatic discovery; shared URLs are the currently implemented intake path.
+- GitHub Actions workflow: `.github/workflows/manual-android-apk.yml`.
+- CI executes `gradle --no-daemon testDebugUnitTest assembleDebug`.
+- Latest verified release at the time of this update: build #27, version 0.2.2, artifact `reeltracker-debug-apk-27`.
+- A successful CI build does not replace installation and runtime testing on a physical Android device.
