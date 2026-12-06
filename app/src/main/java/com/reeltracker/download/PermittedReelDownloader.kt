@@ -33,6 +33,11 @@ class PermittedReelDownloader(private val context: Context) {
             )
 
         val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        return manager.enqueue(request)
+        val downloadId = manager.enqueue(request)
+        context.getSharedPreferences("download_map", Context.MODE_PRIVATE)
+            .edit()
+            .putLong("download_$downloadId", reel.id)
+            .apply()
+        return downloadId
     }
 }
