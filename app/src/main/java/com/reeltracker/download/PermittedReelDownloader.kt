@@ -22,7 +22,7 @@ class PermittedReelDownloader(private val context: Context) {
 
         val request = DownloadManager.Request(uri)
             .setTitle("@${reel.accountUsername} • Reel")
-            .setDescription(reel.caption.take(180).ifBlank { "ReelTracker video archive" })
+            .setDescription("ReelTracker video archive")
             .setMimeType("video/mp4")
             .setAllowedOverMetered(true)
             .setAllowedOverRoaming(false)
