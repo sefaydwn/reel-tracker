@@ -151,6 +151,8 @@ private fun ReelTrackerApp(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var sharedLinks by remember { mutableStateOf(readSharedReelLinks(context)) }
+    var manualLink by remember { mutableStateOf("") }
+    var linkStatus by remember { mutableStateOf("") }
 
     DisposableEffect(lifecycleOwner, context) {
         val observer = LifecycleEventObserver { _, event ->
@@ -170,14 +172,15 @@ private fun ReelTrackerApp(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     item {
-                        Text("Hesap takibi", style = MaterialTheme.typography.headlineSmall)
-                        Text("Takip edilen hesap: ${accounts.size}/10")
+                        Text("Hesap listesi", style = MaterialTheme.typography.headlineSmall)
+                        Text("Kaydedilen hesap: ${accounts.size}/10")
+                        Text("Bu liste cihazında saklanır. Instagram akışını otomatik tarama, Meta API erişimi bağlanmadan etkin değildir.", style = MaterialTheme.typography.bodySmall)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             OutlinedTextField(
                                 value = username,
                                 onValueChange = onUsernameChange,
                                 modifier = Modifier.weight(1f),
-                                label = { Text("Instagram kullanıcı adı") },
+                                label = { Text("Kaydetmek istediğin kullanıcı adı") },
                                 placeholder = { Text("ornek_hesap") },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii)
@@ -206,8 +209,35 @@ private fun ReelTrackerApp(
                         }
                     }
                     item {
-                        Text("Paylaşılan bağlantılar", style = MaterialTheme.typography.titleLarge)
-                        Text("Bu bölüm yalnızca Reels bağlantısını saklar; video dosyasını indirmez. Video kaydı için izinli bir medya bağlantısı gerekir.", style = MaterialTheme.typography.bodySmall)
+                        Text("Kaydedilen Reels bağlantıları", style = MaterialTheme.typography.titleLarge)
+                        Text("Bağlantı arşivi Reels adreslerini saklar; Instagram sayfasından video dosyası çekmez. Video kaydı yalnızca izinli bir medya URL’si sağlandığında kullanılabilir.", style = MaterialTheme.typography.bodySmall)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            OutlinedTextField(
+                                value = manualLink,
+                                onValueChange = { manualLink = it },
+                                modifier = Modifier.weight(1f),
+                                label = { Text("Reels bağlantısı") },
+                                placeholder = { Text("https://www.instagram.com/reel/...") },
+                                singleLine = true,
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
+                            )
+                            Button(
+                                onClick = {
+                                    val normalized = InstagramLinkParser.normalize(manualLink)
+                                    if (normalized == null) {
+                                        linkStatus = "Geçerli bir Instagram Reels bağlantısı gir."
+                                    } else {
+                                        addSharedReelLink(context, normalized)
+                                        sharedLinks = readSharedReelLinks(context)
+                                        manualLink = ""
+                                        linkStatus = "Bağlantı arşive eklendi."
+                                    }
+                                },
+                                enabled = manualLink.isNotBlank(),
+                                modifier = Modifier.padding(start = 8.dp)
+                            ) { Text("Ekle") }
+                        }
+                        if (linkStatus.isNotBlank()) Text(linkStatus, style = MaterialTheme.typography.bodySmall)
                         if (sharedLinks.isEmpty()) {
                             Text("Instagram'da bir Reels için Paylaş > ReelTracker seç.")
                         } else {
@@ -229,15 +259,15 @@ private fun ReelTrackerApp(
                             }
                         }
                     }
-                    item { Text("Bulunan Reels", style = MaterialTheme.typography.titleLarge) }
+                    item { Text("API arşivi", style = MaterialTheme.typography.titleLarge) }
                     if (reels.isEmpty()) {
-                        item { Text("Yeni bulunan Reels burada görünecek.") }
+                        item { Text("Yetkili veri sağlayıcısından henüz Reels alınmadı. Paylaşılan bağlantılar yukarıdaki yerel arşivde tutulur.") }
                     } else {
                         items(reels, key = { "reel-${it.id}" }) { reel ->
                             ReelCard(reel = reel, onClick = { onSelectReel(reel) })
                         }
                     }
-                    item { Text("İndirilen videolar", style = MaterialTheme.typography.titleLarge) }
+                    item { Text("İndirme geçmişi", style = MaterialTheme.typography.titleLarge) }
                     if (downloaded.isEmpty()) {
                         item { Text("Henüz indirme kuyruğuna alınmış video yok.") }
                     } else {
@@ -283,9 +313,10 @@ private fun ReelCard(reel: ReelItem, onClick: () -> Unit) {
             Text(reel.caption.ifBlank { "Açıklama bulunmuyor." }, maxLines = 2)
             Text(
                 when (reel.downloadState) {
-                    "queued" -> "İndirme isteği gönderildi"
+                    "queued" -> "İndirme sürüyor"
                     "downloaded" -> "İndirildi"
-                    else -> "Yeni Reels"
+                    "failed" -> "İndirme başarısız"
+                    else -> "Arşivlendi"
                 },
                 style = MaterialTheme.typography.labelSmall
             )
@@ -351,6 +382,13 @@ private fun readSharedReelLinks(context: Context): List<String> =
         .orEmpty()
         .toList()
         .sortedDescending()
+
+private fun addSharedReelLink(context: Context, link: String) {
+    val prefs = context.getSharedPreferences("shared_reels", Context.MODE_PRIVATE)
+    val links = prefs.getStringSet("links", emptySet()).orEmpty().toMutableSet()
+    links.add(link)
+    prefs.edit().putStringSet("links", links).apply()
+}
 
 private fun removeSharedReelLink(context: Context, link: String) {
     val prefs = context.getSharedPreferences("shared_reels", Context.MODE_PRIVATE)
