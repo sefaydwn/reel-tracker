@@ -57,6 +57,7 @@ import com.reeltracker.data.FollowedAccount
 import com.reeltracker.data.ReelItem
 import com.reeltracker.data.ReelTrackerDatabase
 import com.reeltracker.download.PermittedReelDownloader
+import com.reeltracker.sync.AccountSyncWorker
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
@@ -153,6 +154,10 @@ private fun ReelTrackerApp(
     var sharedLinks by remember { mutableStateOf(readSharedReelLinks(context)) }
     var manualLink by remember { mutableStateOf("") }
     var linkStatus by remember { mutableStateOf("") }
+    val syncPrefs = remember(context) { context.getSharedPreferences("meta_sync", Context.MODE_PRIVATE) }
+    var backendUrl by remember { mutableStateOf(syncPrefs.getString("backend_url", "").orEmpty()) }
+    var syncApiKey by remember { mutableStateOf(syncPrefs.getString("sync_api_key", "").orEmpty()) }
+    var syncStatus by remember { mutableStateOf("Meta bağlantısı yapılandırılmadı.") }
 
     DisposableEffect(lifecycleOwner, context) {
         val observer = LifecycleEventObserver { _, event ->
@@ -172,9 +177,28 @@ private fun ReelTrackerApp(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     item {
+                        Text("Otomatik takip bağlantısı", style = MaterialTheme.typography.titleLarge)
+                        Text("Meta API erişimi olan güvenli HTTPS sunucu adresini ve ReelTracker senkronizasyon anahtarını gir. Meta erişim belirteci yalnızca sunucuda tutulur.", style = MaterialTheme.typography.bodySmall)
+                        OutlinedTextField(value = backendUrl, onValueChange = { backendUrl = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Backend HTTPS adresi") }, placeholder = { Text("https://api.ornek.com") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
+                        OutlinedTextField(value = syncApiKey, onValueChange = { syncApiKey = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Senkronizasyon anahtarı") }, singleLine = true)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = {
+                                if (!backendUrl.trim().startsWith("https://") || syncApiKey.isBlank()) { syncStatus = "HTTPS adresi ve API anahtarı gerekli." }
+                                else {
+                                    syncPrefs.edit().putString("backend_url", backendUrl.trim().trimEnd('/')).putString("sync_api_key", syncApiKey.trim()).apply()
+                                    AccountSyncWorker.schedule(context)
+                                    AccountSyncWorker.runNow(context)
+                                    syncStatus = "Otomatik kontrol etkin. Android uygun olduğunda yaklaşık 6 saatte bir kontrol eder."
+                                }
+                            }) { Text("Takibi etkinleştir") }
+                            TextButton(onClick = { AccountSyncWorker.runNow(context); syncStatus = "Kontrol kuyruğa alındı." }) { Text("Şimdi kontrol et") }
+                        }
+                        Text(syncStatus, style = MaterialTheme.typography.bodySmall)
+                    }
+                    item {
                         Text("Hesap listesi", style = MaterialTheme.typography.headlineSmall)
                         Text("Kaydedilen hesap: ${accounts.size}/10")
-                        Text("Bu liste cihazında saklanır. Instagram akışını otomatik tarama, Meta API erişimi bağlanmadan etkin değildir.", style = MaterialTheme.typography.bodySmall)
+                        Text("Otomatik kontrol, yalnızca Meta Business Discovery tarafından erişilebilen herkese açık Business/Creator profillerinde çalışır. Kişisel veya gizli hesaplar desteklenmez.", style = MaterialTheme.typography.bodySmall)
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             OutlinedTextField(
                                 value = username,
