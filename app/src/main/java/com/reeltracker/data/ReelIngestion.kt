@@ -18,7 +18,6 @@ class ReelIngestion(
         ReelNotifications.showNewReel(
             context = context,
             username = reel.accountUsername,
-            caption = reel.caption,
             notificationId = insertedId.toInt()
         )
         return true
