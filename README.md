@@ -1,26 +1,36 @@
 # ReelTracker
 
-Android application for tracking newly available Reels from public Instagram accounts and organizing permitted video saves.
+ReelTracker is an Android app for keeping a local, organized collection of Instagram Reel links and for saving media files only when a permitted direct media URL is supplied.
 
-> **Platform/API limitation:** Instagram's official APIs do not provide unrestricted access to arbitrary public profiles or their Reels feeds. ReelTracker will only use content and account data that Meta's official APIs make available with the required permissions, and will only save media where the applicable platform terms and rights permit it. The project will not collect Instagram passwords, bypass private-account controls, or evade platform restrictions. Automatic downloading from every public account is **not guaranteed**.
+## What works in the current Android build
 
-## Planned stack
+- Save up to 10 Instagram usernames as a **local list**. This does not follow accounts on Instagram or scan their feeds.
+- Add Reel links by sharing a Reel from Instagram to ReelTracker, or by pasting a permalink into the app.
+- Validate and normalize supported Instagram `/reel/`, `/reels/`, and `/p/` links; remove tracking query parameters.
+- Browse saved links, copy them, open them in Instagram/the browser, and delete them.
+- Store API-provided Reel records locally in Room, browse their captions and dates, copy captions, and open their original permalinks.
+- Queue an authorized HTTPS MP4 media URL through Android DownloadManager into `Movies/ReelTracker`.
+- Track queued, completed, and failed downloads.
+- Show caption-free new-Reel notifications when a trusted ingestion provider supplies a new Reel and the Android notification permission is granted.
+- Run parser unit tests and build a debug APK through GitHub Actions.
 
-- Android: Kotlin, Jetpack Compose, Room, WorkManager
-- Service: Python, FastAPI (only for secure API mediation and scheduled checks where needed)
-- Tests: pytest for backend; Android unit/instrumentation tests as modules are added
+## Important Instagram integration limitation
 
-## Initial capabilities
+The current release does **not** automatically monitor Instagram accounts. Adding a username only saves it in the app; it does not subscribe to or scrape that account. Instagram/Meta API access is permission- and account-type-dependent and does not provide unrestricted access to every arbitrary public profile. An approved Meta app, granted permissions, and any required app review/business setup must be supplied before automatic discovery can be enabled.
 
-- Maintain a local list of up to 10 eligible public accounts.
-- Check for newly available Reels within platform/API limits.
-- Notify the user when new eligible content is detected, including the Reel caption.
-- Prevent duplicate archive entries.
-- Browse discovered/download-queued Reels, open the original Instagram Reel, copy its caption, and save an authorized video URL to the public Movies folder.
-- Save only media that the user is authorized to download.
+The app does not ask for Instagram passwords, automate a logged-in browser session, bypass private-account restrictions, evade bot detection, or extract video streams from Instagram webpages. A Reel permalink is a bookmark, not a downloadable video file. The Gallery download action is enabled only for an authorized direct HTTPS media URL supplied by a permitted integration.
 
-## Development
+## Build
 
-The repository is being bootstrapped in small, verifiable steps. Debug APK builds run automatically when Android app sources or build configuration change on `main`; manual workflow dispatch remains available. Each successful run uploads an APK artifact.
+Open the repository in Android Studio or run the GitHub Actions workflow **Android APK**. Successful runs upload an artifact named `reeltracker-debug-apk-<run number>`. The workflow runs Android unit tests before assembling the debug APK. It can also be started manually with `workflow_dispatch`.
 
-See [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md).
+## Project layout
+
+- `app/`: Kotlin, Jetpack Compose, Room, Android share receiver and DownloadManager.
+- `backend/`: FastAPI health-check foundation; it is not currently connected to a Meta API provider.
+- `docs/ARCHITECTURE.md`: component boundaries.
+- `docs/ROADMAP.md`: implementation status and external prerequisites.
+
+## Privacy
+
+Saved usernames and shared links remain on the device in app storage. The app does not collect or store Instagram login credentials. Downloaded media is written to the public Movies folder as requested by the user.
