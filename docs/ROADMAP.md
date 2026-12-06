@@ -9,11 +9,11 @@
 - [ ] Keep APK packaging manual/on-demand.
 
 ## Phase 1 — Android foundation
-- [ ] Compose navigation and account list screen.
-- [ ] Room entities/DAO for followed accounts and discovered Reels.
-- [ ] Add/remove and enable/disable account tracking.
-- [ ] WorkManager scheduling and last-check status.
-- [ ] Notification permission flow and new-item notifications.
+- [x] Compose account list screen with add/remove controls.
+- [x] Room entities/DAO for followed accounts and discovered Reels, including caption and media metadata.
+- [x] Add/remove accounts; enforce a maximum of 10 accounts.
+- [ ] WorkManager scheduling and last-check status (requires an authorized data provider).
+- [x] Notification channel/helper and deduplicated new-Reel notification ingestion (runtime permission prompt still pending).
 
 ## Phase 2 — Authorized data integration
 - [ ] Confirm the exact Meta API product, supported account types, permissions, and app-review requirements.
