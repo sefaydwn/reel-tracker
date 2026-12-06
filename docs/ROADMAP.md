@@ -39,18 +39,28 @@
 - No private-account or API restriction bypass exists.
 - Unsupported accounts are reported honestly.
 - Duplicate discoveries do not create duplicate notifications.
-- APK builds run only on explicit/manual request.
+- APK build workflow supports push-triggered builds for app/build changes and manual dispatch.
 
 ## Phase 2B — Instagram share-to-archive workflow (selected fallback)
-- [ ] Accept Instagram Reel URLs through Android Sharesheet (ACTION_SEND / text/plain).
-- [ ] Validate and normalize Instagram Reel/post URLs; reject unrelated hosts and malformed links.
-- [ ] Create an inbox item with the permalink and source account; do not pretend the video file has been downloaded.
-- [ ] Open the Reel in the official Instagram app when available, with browser fallback.
+- [x] Accept Instagram Reel URLs through Android Sharesheet (ACTION_SEND / text/plain).
+- [x] Validate Instagram Reel/post URLs; reject unrelated hosts and malformed links.
+- [x] Persist shared Reel permalinks locally and display them in the app inbox; do not pretend the video file has been downloaded.
+- [x] Open the Reel permalink through Android ACTION_VIEW (Instagram app if installed, browser fallback).
 - [ ] Provide a clear manual "Save to gallery" path only when Instagram exposes a permitted download or the user supplies a media file they are entitled to save.
-- [ ] Preserve caption copy and source-link actions for archived items.
-- [ ] Add Android 13+ notification permission request and user-configurable local reminders.
+- [x] Preserve caption copy for API-backed archive items and source-link actions for shared links.
+- [x] Add Android 13+ notification permission request. User-configurable reminders remain pending.
 - [ ] Explain in-app that share-to-archive saves the reference/link; it does not bypass Instagram download restrictions.
 
 ## Product decision
 The app will not store Instagram passwords, automate private web sessions, scrape authenticated feeds, rotate accounts, or attempt bot-detection evasion. A dedicated Instagram account may be used by the user in the official Instagram app to organize follows, but ReelTracker will not automate that account's session. This keeps the app maintainable and avoids risking the user's Instagram account.
 
+
+
+## Latest implementation status
+- Instagram share receiver is registered in the Android manifest.
+- Shared Reel URLs are validated, deduplicated in local preferences, and shown in the app.
+- Notification permission is requested on Android 13+.
+- Notification body no longer contains the Reel caption.
+- Room exposes the download queue/archive Flow consumed by the UI.
+- Build validation is still pending: recent source commits have not produced a new Actions run in the connected GitHub status response. Do not distribute an APK until CI succeeds.
+- The app is not yet a complete automatic account monitor. A permitted, supported data provider is still required for automatic discovery; shared URLs are the currently implemented intake path.
